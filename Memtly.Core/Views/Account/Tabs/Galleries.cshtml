@@ -19,22 +19,22 @@
     <div class="container px-3 px-lg-1 my-3 my-lg-0">
         <div class="row">
             <div class="col-12">
-                <h1 class="display-6">@_localizer["Galleries"].Value
+                <h1 class="display-6">Events
                     <span class="header-actions">
                         @if (!await _settings.GetOrDefault(MemtlyConfiguration.Basic.SingleGalleryMode, false))
                         {
                             if (userPermissions.Gallery.HasFlag(GalleryPermissions.Create))
                             {
-                                <span class="btnAddGallery action link-primary-2 pointer" alt="@_localizer["Create"].Value" title="@_localizer["Create"].Value">
+                                <span class="btnAddGallery action link-primary-2 pointer" alt="Create event" title="Create event">
                                     <i class="fas fa-calendar-plus"></i>
-                                    <span>@_localizer["Create"].Value</span>
+                                    <span>Create event</span>
                                 </span>
                             }
                             else if (userPermissions.Features.HasFlag(FeaturePermissions.UpgradeToUnlock))
                             {
                                 <span class="action text-muted pointer" alt="@_localizer["Create"].Value (@_localizer["Upgrade_To_Unlock"].Value)" title="@_localizer["Create"].Value (@_localizer["Upgrade_To_Unlock"].Value)">
                                     <i class="fas fa-calendar-plus upgradeToUnlock" disabled="disabled" alt="@_localizer["Create"].Value"></i>
-                                    <span>@_localizer["Create"].Value</span>
+                                    <span>Create event</span>
                                 </span>
                             }
                         }
@@ -44,9 +44,9 @@
         </div>
         <div class="row mt-3 mb-4">
             <div class="col-12 mb-lg-0">
-                <label>@_localizer["SearchTerm_Label"].Value</label>
+                <label>Search events</label>
                 <input id="galleries-search-term" class="form-control" type="text" placeholder="" value="@searchTerm" />
-                <div class="form-text">@_localizer["SearchTerm_Help"].Value</div>
+                <div class="form-text">Filter event upload portals by name.</div>
             </div>
         </div>
         <div class="row pb-5">

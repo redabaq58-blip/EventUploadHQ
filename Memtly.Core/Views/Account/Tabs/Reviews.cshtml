@@ -24,13 +24,13 @@
     <div class="container px-3 px-lg-1 my-3 my-lg-0">
         <div class="row">
             <div class="col-12">
-                <h1 class="display-6">@_localizer["Pending_Uploads"].Value
+                <h1 class="display-6">Media pending review
                     @if (Model?.PendingRequests != null && Model.PendingRequests.Any() && userPermissions.Review.HasFlag(ReviewPermissions.Approve) && userPermissions.Review.HasFlag(ReviewPermissions.Reject))
                     {
                         <span class="header-actions">
                             <span class="action link-primary-2 pointer">
-                                <i class="btnBulkReview fas fa-thumbs-up" alt="@_localizer["Review"].Value"></i>
-                                <span>@_localizer["Review"].Value</span>
+                                <i class="btnBulkReview fas fa-thumbs-up" alt="Review media"></i>
+                                <span>Review media</span>
                             </span>
                         </span>
                     }

@@ -103,9 +103,28 @@ namespace Memtly.Core.Configurations
         private static void InitializeDatabase(IConfigHelper config, IDatabaseHelper database, IEncryptionHelper encryption, ILogger logger)
         {
             var isDemoMode = config.GetOrDefault(MemtlyConfiguration.IsDemoMode, false);
-            var password = encryption.Encrypt(!isDemoMode ? config.GetOrDefault(MemtlyConfiguration.Account.Admin.Password, config.GetOrDefault(MemtlyConfiguration.Account.Admin.Password, "admin")) : "demo", UserAccounts.AdminUser.ToLower());
+            var adminUsername = config.GetOrDefault(MemtlyConfiguration.Account.Admin.Username, UserAccounts.AdminUser).Trim().ToLower();
+            if (string.IsNullOrWhiteSpace(adminUsername))
+            {
+                adminUsername = UserAccounts.AdminUser.ToLower();
+            }
+
+            var adminPassword = !isDemoMode ? config.GetOrDefault(MemtlyConfiguration.Account.Admin.Password, "admin") : "demo";
+            var password = encryption.Encrypt(adminPassword, adminUsername);
             var allowInsecureGalleries = config.GetOrDefault(MemtlyConfiguration.Security.Hardening.AllowInsecureGalleries, true);
             var defaultSecretKey = config.GetOrDefault(MemtlyConfiguration.Basic.DefaultGallerySecretKey, string.Empty);
+            var encryptionKey = config.GetOrDefault(MemtlyConfiguration.Security.Encryption.Key, string.Empty);
+            var encryptionSalt = config.GetOrDefault(MemtlyConfiguration.Security.Encryption.Salt, string.Empty);
+
+            if (string.Equals(adminUsername, UserAccounts.AdminUser, StringComparison.OrdinalIgnoreCase) && string.Equals(adminPassword, "admin", StringComparison.Ordinal))
+            {
+                logger.LogWarning("Demo safety warning: default admin credentials are active. Set ACCOUNT_ADMIN_USERNAME and ACCOUNT_ADMIN_PASSWORD before deploying a public demo.");
+            }
+
+            if (string.Equals(encryptionKey, "ChangeMe", StringComparison.Ordinal) || string.Equals(encryptionSalt, "ChangeMe", StringComparison.Ordinal))
+            {
+                logger.LogWarning("Demo safety warning: default encryption key/salt are active. Set SECURITY_ENCRYPTION_KEY and SECURITY_ENCRYPTION_SALT before deploying a public demo.");
+            }
 
             Task.Run(async () =>
             {
@@ -133,12 +152,17 @@ namespace Memtly.Core.Configurations
                     await database.EditUser(systemAccount);
                 }
 
-                var adminAccount = await database.GetUserByUsername(UserAccounts.AdminUser);
+                var adminAccount = await database.GetUserByUsername(adminUsername);
+                if (adminAccount == null && !string.Equals(adminUsername, UserAccounts.AdminUser, StringComparison.OrdinalIgnoreCase))
+                {
+                    adminAccount = await database.GetUserByUsername(UserAccounts.AdminUser);
+                }
+
                 if (adminAccount == null)
                 {
                     await database.AddUser(new UserModel
                     {
-                        Username = UserAccounts.AdminUser.ToLower(),
+                        Username = adminUsername,
                         Email = config.GetOrDefault(MemtlyConfiguration.Account.Admin.EmailAddress, "admin@example.com"),
                         Firstname = "Admin",
                         Lastname = "User",
@@ -149,6 +173,7 @@ namespace Memtly.Core.Configurations
                 }
                 else
                 {
+                    adminAccount.Username = adminUsername;
                     adminAccount.Email = config.GetOrDefault(MemtlyConfiguration.Account.Admin.EmailAddress, "admin@example.com");
                     adminAccount.Firstname = "Admin";
                     adminAccount.Lastname = "User";
@@ -160,7 +185,7 @@ namespace Memtly.Core.Configurations
                     await database.ChangePassword(adminAccount);
                 }
 
-                adminAccount = await database.GetUserByUsername(UserAccounts.AdminUser);
+                adminAccount = await database.GetUserByUsername(adminUsername);
                 if (adminAccount != null)
                 {
                     var defaultGalleryId = await database.GetGalleryId(SystemGalleries.DefaultGallery.ToLower());

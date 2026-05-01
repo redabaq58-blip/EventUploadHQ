@@ -48,7 +48,7 @@ export function bindGallerySettingsButton() {
             success: function (data) {
                 if (data !== undefined) {
                     displayPopup({
-                        Title: localization.translate('Gallery_Settings'),
+                        Title: 'Event settings',
                         CustomHtml: data,
                         Buttons: [{
                             Text: localization.translate('Save'),
@@ -90,7 +90,7 @@ export function bindGallerySettingsButton() {
                         }]
                     });
                 } else {
-                    displayMessage(localization.translate('Gallery_Settings'), localization.translate('Gallery_Settings_None'));
+                    displayMessage('Event settings', 'No event-specific settings are available.');
                 }
             }
         });
@@ -162,15 +162,15 @@ function bindAddGalleryButton() {
         })
             .done(secretKey => {
                 displayPopup({
-                    Title: localization.translate('Gallery_Create'),
+                    Title: 'Create event',
                     Fields: [{
                         Id: 'gallery-name',
-                        Name: localization.translate('Gallery_Name'),
-                        Hint: localization.translate('Gallery_Name_Hint')
+                        Name: 'Event name',
+                        Hint: 'Enter the name attendees will recognize for this event.'
                     }, {
                         Id: 'gallery-key',
-                        Name: localization.translate('Gallery_Secret_Key'),
-                        Hint: localization.translate('Gallery_Secret_Key_Hint'),
+                        Name: 'Event access key',
+                        Hint: 'Guests with this key can open the private event upload portal.',
                         Value: secretKey
                     }],
                     Buttons: [{
@@ -181,13 +181,13 @@ function bindAddGalleryButton() {
 
                             let name = $('#popup-modal-field-gallery-name').val();
                             if (name == undefined || name.length == 0) {
-                                displayMessage(localization.translate('Gallery_Create'), localization.translate('Gallery_Missing_Name'));
+                                displayMessage('Create event', 'Please enter an event name.');
                                 return;
                             }
 
                             const regex = /^[a-zA-Z0-9\-\s-_~]+$/;
                             if (!regex.test(name)) {
-                                displayMessage(localization.translate('Gallery_Create'), localization.translate('Gallery_Invalid_Name'));
+                                displayMessage('Create event', 'Event names can use letters, numbers, spaces, dashes, underscores, and tildes.');
                                 return;
                             }
 
@@ -201,15 +201,15 @@ function bindAddGalleryButton() {
                                 .done(data => {
                                     if (data.success === true) {
                                         updateGalleryList();
-                                        displayMessage(localization.translate('Gallery_Create'), localization.translate('Gallery_Create_Success'));
+                                        displayMessage('Create event', 'Event created successfully.');
                                     } else if (data.message) {
-                                        displayMessage(localization.translate('Gallery_Create'), localization.translate('Gallery_Create_Failed'), [data.message]);
+                                        displayMessage('Create event', 'Event creation failed.', [data.message]);
                                     } else {
-                                        displayMessage(localization.translate('Gallery_Create'), localization.translate('Gallery_Create_Failed'));
+                                        displayMessage('Create event', 'Event creation failed.');
                                     }
                                 })
                                 .fail((xhr, error) => {
-                                    displayMessage(localization.translate('Gallery_Create'), localization.translate('Gallery_Create_Failed'), [error]);
+                                    displayMessage('Create event', 'Event creation failed.', [error]);
                                 });
                         }
                     }, {
@@ -230,26 +230,26 @@ function bindEditGalleryButton() {
 
         let row = $(this).closest('tr');
         displayPopup({
-            Title: localization.translate('Gallery_Edit'),
+            Title: 'Edit event',
             Fields: [{
                 Id: 'gallery-id',
                 Value: row.data('gallery-id'),
                 Type: 'hidden'
             }, {
                 Id: 'gallery-identifier',
-                Name: localization.translate('Gallery_Identifier'),
+                Name: 'Event identifier',
                 Value: row.data('gallery-identifier'),
                 Disabled: true
             }, {
                 Id: 'gallery-name',
-                Name: localization.translate('Gallery_Name'),
+                Name: 'Event name',
                 Value: row.data('gallery-name'),
-                Hint: localization.translate('Gallery_Name_Hint')
+                Hint: 'Enter the name attendees will recognize for this event.'
             }, {
                 Id: 'gallery-key',
-                Name: localization.translate('Gallery_Secret_Key'),
+                Name: 'Event access key',
                 Value: row.data('gallery-key'),
-                Hint: localization.translate('Gallery_Secret_Key_Hint')
+                Hint: 'Guests with this key can open the private event upload portal.'
             }],
             Buttons: [{
                 Text: localization.translate('Update'),

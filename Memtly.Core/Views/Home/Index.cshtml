@@ -12,13 +12,13 @@
         @if (isDemoMode)
         {
             <div class="alert alert-success text-center mb-2" role="alert">
-                <b>Gallery:</b> default | <b>Secret Key:</b> default
+                <b>Event:</b> default | <b>Access key:</b> default
             </div>
         }
 
         <div class="card">
             <div class="card-header">
-                <h1 class="display-6">@_localizer["Gallery_Selector_Title"].Value</h1>
+                <h1 class="display-6">Event upload portal</h1>
             </div>
             <div class="card-body m-1 m-lg-5">
                 <form id="frmSelectGallery">
@@ -29,7 +29,7 @@
                         <div class="input-group">
                             @if (galleryNameDropdown)
                             {
-                                <select id="gallery-id" class="form-control form-select capitalize" aria-describedby="gallery-id-help" aria-label="@_localizer["Gallery_Name"].Value">
+                                <select id="gallery-id" class="form-control form-select capitalize" aria-describedby="gallery-id-help" aria-label="Event name">
                                     @if (Model?.GalleryNames != null && Model.GalleryNames.Any())
                                     {
                                         foreach (var gallery in Model.GalleryNames)
@@ -41,7 +41,7 @@
                             }
                             else
                             {
-                                <input type="text" id="gallery-id" class="form-control" aria-describedby="gallery-id-help" placeholder="@_localizer["Gallery_Identifier_Placeholder"].Value" aria-label="@_localizer["Gallery_Name"].Value" />
+                                <input type="text" id="gallery-id" class="form-control" aria-describedby="gallery-id-help" placeholder="event-name" aria-label="Event name" />
                                 @if (await _settings.GetOrDefault(MemtlyConfiguration.Basic.GuestGalleryCreation, false) || (User?.Identity != null && User.Identity.IsAuthenticated))
                                 {
                                     <input type="button" id="btnGenerateGalleryName" class="btn btn-primary-2" value="@_localizer["Generate"].Value" />
@@ -49,7 +49,7 @@
                             }
                         </div>
                         <div id="gallery-id-help" class="form-text mb-4 mb-lg-5">
-                            @_localizer["Gallery_Identifier_Help"].Value
+                            Enter the event upload portal identifier.
                         </div>
                     }
                     else
@@ -57,13 +57,13 @@
                         <input type="hidden" id="gallery-id" value="default" />
                     }
 
-                    <input type="text" id="gallery-key" class="form-control" aria-describedby="gallery-key-help" placeholder="@_localizer["Gallery_Key_Placeholder"].Value" aria-label="@_localizer["Gallery_Key"].Value" />
+                    <input type="text" id="gallery-key" class="form-control" aria-describedby="gallery-key-help" placeholder="Enter access key here" aria-label="Event access key" />
                     <div id="gallery-key-help" class="form-text mb-4 mb-lg-5">
-                        @_localizer["Gallery_Key_Help"].Value
+                        Enter the private access key for this event portal.
                     </div>
 
                     <div class="d-grid gap-2">
-                        <button id="btnVisitGallery" class="btn btn-primary-2" type="submit">@_localizer["Visit"].Value</button>
+                        <button id="btnVisitGallery" class="btn btn-primary-2" type="submit">Open event portal</button>
                     </div>
                 </form>
             </div>

@@ -36,13 +36,13 @@
                             @if (userPermissions.Review.HasFlag(ReviewPermissions.View))
                             {
                                 <li class="nav-item">
-                                    <a class="pnl-selector nav-link @(Model.ActiveTab == AccountTabs.Reviews ? "active" : string.Empty)" href="#" data-tab="reviews">@_localizer["Review"].Value</a>
+                                    <a class="pnl-selector nav-link @(Model.ActiveTab == AccountTabs.Reviews ? "active" : string.Empty)" href="#" data-tab="reviews">Moderation</a>
                                 </li>
                             }
                             @if (userPermissions.Gallery.HasFlag(GalleryPermissions.View))
                             {
                                 <li class="nav-item">
-                                    <a class="pnl-selector nav-link @(Model.ActiveTab == AccountTabs.Galleries ? "active" : string.Empty)" href="#" data-tab="galleries">@_localizer["Galleries"].Value</a>
+                                    <a class="pnl-selector nav-link @(Model.ActiveTab == AccountTabs.Galleries ? "active" : string.Empty)" href="#" data-tab="galleries">Events</a>
                                 </li>
                             }
                             @if (userPermissions.Users.HasFlag(UserPermissions.View))
@@ -54,7 +54,7 @@
                             @if (userPermissions.CustomResources.HasFlag(CustomResourcePermissions.View))
                             {
                                 <li class="nav-item">
-                                    <a class="pnl-selector nav-link @(Model.ActiveTab == AccountTabs.Resources ? "active" : string.Empty)" href="#" data-tab="resources">@_localizer["Resources"].Value</a>
+                                    <a class="pnl-selector nav-link @(Model.ActiveTab == AccountTabs.Resources ? "active" : string.Empty)" href="#" data-tab="resources">Brand assets</a>
                                 </li>
                             }
                             @if (userPermissions.Settings.HasFlag(SettingsPermissions.View))

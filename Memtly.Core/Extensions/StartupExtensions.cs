@@ -69,7 +69,7 @@ namespace Memtly.Core.Extensions
             services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
-                    options.Cookie.HttpOnly = false;
+                    options.Cookie.HttpOnly = true;
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
 
                     options.LoginPath = "/Account/Login";

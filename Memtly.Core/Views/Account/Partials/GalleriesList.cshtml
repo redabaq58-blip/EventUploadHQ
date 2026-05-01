@@ -25,11 +25,11 @@
 {
     <table class="table table-rounded-border">
         <tr>
-            <th class="col-5 col-md-3">@_localizer["Name"].Value</th>
+            <th class="col-5 col-md-3">Event</th>
             <th class="col-1 d-none d-md-table-cell">@_localizer["Total"].Value</th>
             <th class="col-1 d-none d-md-table-cell">@_localizer["Approved"].Value</th>
             <th class="col-1 d-none d-md-table-cell">@_localizer["Pending"].Value</th>
-            <th class="col-1 d-none d-md-table-cell">@_localizer["Key"].Value</th>
+            <th class="col-1 d-none d-md-table-cell">Access</th>
             <th class="col-2 d-none d-md-table-cell">@_localizer["Space_Percent_Used"].Value</th>
             <th class="col-7 col-md-3">@_localizer["Actions"].Value</th>
         </tr>
@@ -61,16 +61,16 @@
                         @(gallery.Identifier.Equals(SystemGalleries.AllGallery, StringComparison.OrdinalIgnoreCase) ? _file.BytesToHumanReadable(gallery.TotalGallerySize, 2) : $"{_file.BytesToHumanReadable(gallery.TotalGallerySize, 2)} ({gallery.CalculateUsage(await _settings.GetOrDefault(MemtlyConfiguration.Gallery.MaxSizeMB, long.MaxValue, gallery?.Id))})")
                     </td>
                     <td>
-                        <!-- ( Open Gallery ) -->
+                        <!-- ( Open Event ) -->
                         @if (userPermissions.Gallery.HasFlag(GalleryPermissions.View))
                         {
-                            var tooltip = _localizer["Open"].Value;
+                            var tooltip = "Open event portal";
                             <button class="btnOpenGallery btn btn-primary-3" data-url="@_url.GenerateFullUrl(Context?.Request, "/Gallery", append, new List<string>() { "partial", "tab" })" data-target="@(await _settings.GetOrDefault(MemtlyConfiguration.Basic.LinksOpenNewTab, true) ? "_blank" : "_self")" alt="@tooltip" title="@tooltip">
                                 <i class="fas fa-up-right-from-square"></i>
                             </button>
                         }
 
-                        <!-- ( Download Gallery ) -->
+                        <!-- ( Download Event Media ) -->
                         @if (userPermissions.Gallery.HasFlag(GalleryPermissions.Download))
                         {
                             var tooltip = _localizer["Download"].Value;
@@ -95,10 +95,10 @@
                             </button>
                         }
 
-                        <!-- ( Edit Gallery ) -->
+                        <!-- ( Edit Event ) -->
                         @if (userPermissions.Gallery.HasFlag(GalleryPermissions.Update))
                         {
-                            var tooltip = _localizer["Edit"].Value;
+                            var tooltip = "Edit event";
                             if (!gallery.Identifier.Equals(SystemGalleries.AllGallery, StringComparison.OrdinalIgnoreCase))
                             {
                                 <button class="btnEditGallery btn btn-primary-3" alt="@tooltip" title="@tooltip">
@@ -113,10 +113,10 @@
                             }
                         }
 
-                        <!-- ( Relink Gallery ) -->
+                        <!-- ( Change Organizer ) -->
                         @if (userPermissions.Gallery.HasFlag(GalleryPermissions.Relink))
                         {
-                            var tooltip = _localizer["Change_Owner"].Value;
+                            var tooltip = "Change organizer";
                             if (!gallery.Identifier.Equals(SystemGalleries.AllGallery, StringComparison.OrdinalIgnoreCase))
                             {
                                 <button class="btnRelinkGallery btn btn-primary-3" alt="@tooltip" title="@tooltip">
@@ -131,7 +131,7 @@
                             }
                         }
 
-                        <!-- ( Wipe Gallery ) -->
+                        <!-- ( Clear Event Media ) -->
                         @if (userPermissions.Gallery.HasFlag(GalleryPermissions.Wipe))
                         {
                             var tooltip = _localizer["Wipe"].Value;
@@ -156,10 +156,10 @@
                             </button>
                         }
 
-                        <!-- ( Delete Gallery ) -->
+                        <!-- ( Delete Event ) -->
                         @if (userPermissions.Gallery.HasFlag(GalleryPermissions.Delete))
                         {
-                            var tooltip = _localizer["Delete"].Value;
+                            var tooltip = "Delete event";
                             if (!gallery.Identifier.Equals(SystemGalleries.AllGallery, StringComparison.OrdinalIgnoreCase))
                             {
                                 <button class="btnDeleteGallery btn btn-danger" alt="@tooltip" title="@tooltip">

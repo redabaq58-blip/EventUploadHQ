@@ -9,7 +9,7 @@
     var galleryIdentifier = (!string.IsNullOrWhiteSpace(ViewBag?.GalleryIdentifier) && !ViewBag.GalleryIdentifier.Equals(SystemGalleries.AllGallery, StringComparison.OrdinalIgnoreCase)) ? ViewBag.GalleryIdentifier.ToLower() : "default";
     var galleryId = (_database?.GetGalleryId(galleryIdentifier)?.Result) ?? 1;
 
-    var title = await _settings.GetOrDefault(MemtlyConfiguration.Basic.Title, "Memtly", galleryId);
+    var title = await _settings.GetOrDefault(MemtlyConfiguration.Basic.Title, "EventUploadHQ", galleryId);
     var isDemoMode = await _settings.GetOrDefault(MemtlyConfiguration.IsDemoMode, false);
 
     var logo = "/images/logo.png";
@@ -207,7 +207,7 @@
             <div class="container">
                 <p class="m-0 text-white">
                     <span class="float-none">
-                        <a class="text-link" href="@_config.GetConfigValue(MemtlyStaticConfiguration.Links.GitHub)" title="Copyright Memtly" target="_blank"><i class="fa-brands fa-github"></i> v@(_settings.GetReleaseVersion(3)) &copy; Memtly @DateTime.UtcNow.Year</a>
+                        <a class="text-link" href="@_config.GetConfigValue(MemtlyStaticConfiguration.Links.GitHub)" title="Open-source notices" target="_blank"><i class="fa-brands fa-github"></i> v@(_settings.GetReleaseVersion(3)) | EventUploadHQ</a>
                     </span>
                     <span class="float-end">
                         <a class="text-link" href="@_config.GetConfigValue(MemtlyStaticConfiguration.Links.GitHubSponsors)" title="GitHub Sponsors" target="_blank"><img class="fa-sponsor-badge" src="/_content/Memtly.Core/images/github.png" /></a>
