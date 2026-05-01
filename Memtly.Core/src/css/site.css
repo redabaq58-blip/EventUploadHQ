@@ -291,6 +291,16 @@ tr td {
     max-height: 250px;
 }
 
+.event-portal-header {
+    background: var(--bs-body-bg);
+}
+
+.event-portal-logo {
+    max-height: 96px;
+    max-width: min(260px, 80vw);
+    object-fit: contain;
+}
+
 #btn-full-width-settings {
     font-size: 15px;
     color: #FFFFFF;

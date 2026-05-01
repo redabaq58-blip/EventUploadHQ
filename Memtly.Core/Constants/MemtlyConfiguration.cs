@@ -118,6 +118,14 @@
             public const string AllowedFileTypes = "Memtly:Gallery:Allowed_File_Types";
             public const string CameraUploads = "Memtly:Gallery:Camera_Uploads";
             public const string ShowFilters = "Memtly:Gallery:Show_Filters";
+            public const string EventType = "Memtly:Gallery:Event_Type";
+            public const string OrganizerName = "Memtly:Gallery:Organizer_Name";
+            public const string EventDate = "Memtly:Gallery:Event_Date";
+            public const string Location = "Memtly:Gallery:Location";
+            public const string WelcomeMessage = "Memtly:Gallery:Welcome_Message";
+            public const string UploadInstructions = "Memtly:Gallery:Upload_Instructions";
+            public const string BrandColor = "Memtly:Gallery:Brand_Color";
+            public const string LogoPath = "Memtly:Gallery:Logo_Path";
 
             public class QRCode
             {

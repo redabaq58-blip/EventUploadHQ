@@ -1042,6 +1042,12 @@ namespace Memtly.Core.Controllers
                                 var gallery = await _database.AddGallery(model);
                                 if (gallery != null)
                                 {
+                                    var metadataResult = await UpdateEventMetadataFromRequest(gallery.Id);
+                                    if (!metadataResult.Success)
+                                    {
+                                        return Json(new { success = false, message = metadataResult.Message });
+                                    }
+
                                     await _audit.LogAction(User?.Identity?.GetUserId(), $"{_localizer["Audit_CreatedGallery"].Value} '{model?.Name}'", AuditSeverity.Debug);
 
                                     return Json(new { success = string.Equals(model?.Name, gallery?.Name, StringComparison.OrdinalIgnoreCase) });
@@ -1102,6 +1108,12 @@ namespace Memtly.Core.Controllers
                                 gallery = await _database.EditGallery(gallery);
                                 if (gallery != null)
                                 {
+                                    var metadataResult = await UpdateEventMetadataFromRequest(gallery.Id);
+                                    if (!metadataResult.Success)
+                                    {
+                                        return Json(new { success = false, message = metadataResult.Message });
+                                    }
+
                                     await _audit.LogAction(User?.Identity?.GetUserId(), $"{_localizer["Audit_UpdatedGallery"].Value} '{model?.Name}'", AuditSeverity.Debug);
                                 
                                     return Json(new { success = string.Equals(model?.Name, gallery?.Name, StringComparison.OrdinalIgnoreCase) });
@@ -2051,6 +2063,130 @@ namespace Memtly.Core.Controllers
             }
 
             return Json(new { success = false });
+        }
+
+        private async Task<(bool Success, string? Message)> UpdateEventMetadataFromRequest(int galleryId)
+        {
+            if (!Request.HasFormContentType)
+            {
+                return (true, null);
+            }
+
+            var fields = new Dictionary<string, string>
+            {
+                { "eventType", MemtlyConfiguration.Gallery.EventType },
+                { "organizerName", MemtlyConfiguration.Gallery.OrganizerName },
+                { "eventDate", MemtlyConfiguration.Gallery.EventDate },
+                { "location", MemtlyConfiguration.Gallery.Location },
+                { "welcomeMessage", MemtlyConfiguration.Gallery.WelcomeMessage },
+                { "uploadInstructions", MemtlyConfiguration.Gallery.UploadInstructions },
+                { "brandColor", MemtlyConfiguration.Gallery.BrandColor }
+            };
+
+            foreach (var field in fields)
+            {
+                if (Request.Form.ContainsKey(field.Key))
+                {
+                    var value = Request.Form[field.Key].ToString().Trim();
+                    if (field.Key == "brandColor")
+                    {
+                        value = NormalizeBrandColor(value);
+                    }
+
+                    await _database.SetSetting(new SettingModel()
+                    {
+                        Id = field.Value,
+                        Value = value
+                    }, galleryId);
+                }
+            }
+
+            var logo = Request.Form.Files.GetFile("logo");
+            if (logo != null && logo.Length > 0)
+            {
+                var logoResult = await SaveEventLogo(logo);
+                if (!logoResult.Success)
+                {
+                    return logoResult;
+                }
+
+                await _database.SetSetting(new SettingModel()
+                {
+                    Id = MemtlyConfiguration.Gallery.LogoPath,
+                    Value = logoResult.Message
+                }, galleryId);
+            }
+
+            return (true, null);
+        }
+
+        private async Task<(bool Success, string? Message)> SaveEventLogo(IFormFile file)
+        {
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".jpg",
+                ".jpeg",
+                ".png",
+                ".webp",
+                ".gif"
+            };
+
+            if (!allowedExtensions.Contains(extension) || string.IsNullOrWhiteSpace(file.ContentType) || !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                return (false, "Logo must be a JPG, PNG, WEBP, or GIF image.");
+            }
+
+            if (file.Length > 2 * 1024 * 1024)
+            {
+                return (false, "Logo must be 2 MB or smaller.");
+            }
+
+            _fileHelper.CreateDirectoryIfNotExists(CustomResourcesDirectory);
+
+            var fileName = $"event-logo-{CustomResourceHelper.GenerateCustomResourceIdentifier()}{extension}";
+            var filePath = Path.Combine(CustomResourcesDirectory, fileName);
+
+            if (await _settings.GetOrDefault(MemtlyConfiguration.IsDemoMode, false))
+            {
+                System.IO.File.Copy(Path.Combine(AssetsDirectory, $"DemoImage.png"), filePath, true);
+            }
+            else
+            {
+                await _fileHelper.SaveFile(file, filePath, FileMode.Create);
+            }
+
+            await _database.AddCustomResource(new CustomResourceModel()
+            {
+                Title = Path.GetFileNameWithoutExtension(file.FileName),
+                FileName = fileName,
+                Owner = User?.Identity?.GetUserId() ?? 0,
+                OwnerName = User?.Identity?.Name
+            });
+
+            return (true, $"/{Directories.Public.CustomResources}/{fileName}");
+        }
+
+        private string NormalizeBrandColor(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            value = value.Trim();
+            if (!value.StartsWith("#"))
+            {
+                value = $"#{value}";
+            }
+
+            var hex = value.TrimStart('#');
+            if ((hex.Length == 3 || hex.Length == 6) && hex.All(Uri.IsHexDigit))
+            {
+                return $"#{hex}";
+            }
+
+            return string.Empty;
         }
 
         [HttpGet]

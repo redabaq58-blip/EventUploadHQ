@@ -9,7 +9,7 @@
     var galleryName = (!string.IsNullOrWhiteSpace(Model?.Gallery?.Identifier) && !Model.Gallery.Identifier.Equals(SystemGalleries.AllGallery, StringComparison.OrdinalIgnoreCase)) ? Model.Gallery.Name.ToLower() : "default";
 
     var showTitle = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.ShowTitle, true, Model?.Gallery?.Id);
-    if (showTitle)
+    if (showTitle && !(ViewBag.EventPortalHeaderRendered ?? false))
     {
         <div class="row mb-4">
             <div class="col-12">

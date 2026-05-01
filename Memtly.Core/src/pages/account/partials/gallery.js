@@ -148,6 +148,67 @@ function bindDownloadGalleryButton() {
     });
 }
 
+function getEventMetadataFields(row = null) {
+    return [{
+        Id: 'event-type',
+        Name: 'Event type',
+        Value: row?.data('event-type') ?? '',
+        Hint: 'Example: conference, nightclub event, corporate activation, wedding.'
+    }, {
+        Id: 'organizer-name',
+        Name: 'Organizer name',
+        Value: row?.data('organizer-name') ?? '',
+        Hint: 'Optional name shown on the public upload portal.'
+    }, {
+        Id: 'event-date',
+        Name: 'Event date',
+        Type: 'date',
+        Value: row?.data('event-date') ?? ''
+    }, {
+        Id: 'location',
+        Name: 'Location',
+        Value: row?.data('location') ?? ''
+    }, {
+        Id: 'welcome-message',
+        Name: 'Welcome message',
+        Type: 'textarea',
+        Value: row?.data('welcome-message') ?? '',
+        Hint: 'Short message shown above the upload area.'
+    }, {
+        Id: 'upload-instructions',
+        Name: 'Upload instructions',
+        Type: 'textarea',
+        Value: row?.data('upload-instructions') ?? '',
+        Hint: 'Short guidance for guests uploading photos and videos.'
+    }, {
+        Id: 'brand-color',
+        Name: 'Brand color',
+        Type: 'color',
+        Value: row?.data('brand-color') || '#1f7aec'
+    }, {
+        Id: 'logo',
+        Name: 'Logo',
+        Type: 'file',
+        Accept: '.jpg,.jpeg,.png,.webp,.gif',
+        Hint: row?.data('logo-path') ? 'A logo is already uploaded. Choose a new file to replace it.' : 'Optional JPG, PNG, WEBP, or GIF up to 2 MB.'
+    }];
+}
+
+function appendEventMetadata(formData) {
+    formData.append('eventType', $('#popup-modal-field-event-type').val() ?? '');
+    formData.append('organizerName', $('#popup-modal-field-organizer-name').val() ?? '');
+    formData.append('eventDate', $('#popup-modal-field-event-date').val() ?? '');
+    formData.append('location', $('#popup-modal-field-location').val() ?? '');
+    formData.append('welcomeMessage', $('#popup-modal-field-welcome-message').val() ?? '');
+    formData.append('uploadInstructions', $('#popup-modal-field-upload-instructions').val() ?? '');
+    formData.append('brandColor', $('#popup-modal-field-brand-color').val() ?? '');
+
+    const logo = $('#popup-modal-field-logo')[0]?.files?.[0];
+    if (logo) {
+        formData.append('logo', logo);
+    }
+}
+
 function bindAddGalleryButton() {
     $(document).off('click', '.btnAddGallery').on('click', '.btnAddGallery', function (e) {
         preventDefaults(e);
@@ -172,7 +233,7 @@ function bindAddGalleryButton() {
                         Name: 'Event access key',
                         Hint: 'Guests with this key can open the private event upload portal.',
                         Value: secretKey
-                    }],
+                    }, ...getEventMetadataFields()],
                     Buttons: [{
                         Text: localization.translate('Create'),
                         Class: 'btn-primary-2',
@@ -192,11 +253,18 @@ function bindAddGalleryButton() {
                             }
 
                             let key = $('#popup-modal-field-gallery-key').val();
+                            const formData = new FormData();
+                            formData.append('Id', '0');
+                            formData.append('Name', name);
+                            formData.append('SecretKey', key);
+                            appendEventMetadata(formData);
 
                             $.ajax({
                                 url: '/Account/AddGallery',
                                 method: 'POST',
-                                data: { Id: 0, Name: name, SecretKey: key }
+                                data: formData,
+                                processData: false,
+                                contentType: false
                             })
                                 .done(data => {
                                     if (data.success === true) {
@@ -250,7 +318,7 @@ function bindEditGalleryButton() {
                 Name: 'Event access key',
                 Value: row.data('gallery-key'),
                 Hint: 'Guests with this key can open the private event upload portal.'
-            }],
+            }, ...getEventMetadataFields(row)],
             Buttons: [{
                 Text: localization.translate('Update'),
                 Class: 'btn-primary-2',
@@ -270,11 +338,18 @@ function bindEditGalleryButton() {
                     }
 
                     let key = $('#popup-modal-field-gallery-key').val();
+                    const formData = new FormData();
+                    formData.append('Id', id);
+                    formData.append('Name', name);
+                    formData.append('SecretKey', key);
+                    appendEventMetadata(formData);
 
                     $.ajax({
                         url: '/Account/EditGallery',
                         method: 'PUT',
-                        data: { Id: id, Name: name, SecretKey: key }
+                        data: formData,
+                        processData: false,
+                        contentType: false
                     })
                         .done(data => {
                             if (data.success === true) {

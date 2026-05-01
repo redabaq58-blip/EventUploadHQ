@@ -49,7 +49,16 @@
                     append.Add(new KeyValuePair<string, string>("enc", enc.ToString().ToLower()));
                 }
 
-                <tr data-gallery-id="@gallery.Id" data-gallery-identifier="@gallery.Identifier" data-gallery-name="@gallery.Name" data-gallery-username="@gallery.OwnerName" data-gallery-key="@gallery.SecretKey">
+                var eventType = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.EventType, string.Empty, gallery.Id);
+                var organizerName = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.OrganizerName, string.Empty, gallery.Id);
+                var eventDate = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.EventDate, string.Empty, gallery.Id);
+                var location = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.Location, string.Empty, gallery.Id);
+                var welcomeMessage = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.WelcomeMessage, string.Empty, gallery.Id);
+                var uploadInstructions = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.UploadInstructions, string.Empty, gallery.Id);
+                var brandColor = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.BrandColor, string.Empty, gallery.Id);
+                var logoPath = await _settings.GetOrDefault(MemtlyConfiguration.Gallery.LogoPath, string.Empty, gallery.Id);
+
+                <tr data-gallery-id="@gallery.Id" data-gallery-identifier="@gallery.Identifier" data-gallery-name="@gallery.Name" data-gallery-username="@gallery.OwnerName" data-gallery-key="@gallery.SecretKey" data-event-type="@eventType" data-organizer-name="@organizerName" data-event-date="@eventDate" data-location="@location" data-welcome-message="@welcomeMessage" data-upload-instructions="@uploadInstructions" data-brand-color="@brandColor" data-logo-path="@logoPath">
                     <td class="gallery-name text-capitalize">@gallery.Name (@gallery.OwnerName)</td>
                     <td class="d-none d-md-table-cell text-center">@gallery.TotalItems</td>
                     <td class="d-none d-md-table-cell text-center">@gallery.ApprovedItems</td>
